@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import Token from '../models/Token.model.js';
+import Token from '../models/token.js';
 import { TOKEN_TYPES } from '../utils/constants.js';
 
 const hashToken = (token) =>

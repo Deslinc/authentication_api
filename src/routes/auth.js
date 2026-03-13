@@ -6,7 +6,7 @@ import { resolveTenant } from '../middlewares/tenantResolver.js';
 import {
   registerSchema, loginSchema,
   forgotPasswordSchema, resetPasswordSchema, setPasswordSchema
-} from '../validators/auth.validator.js';
+} from '../validators/auth.js';
 
 const router = Router();
 

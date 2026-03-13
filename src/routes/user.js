@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import * as UserController from '../controllers/user.js';
-import { authenticate } from '../middlewares/auth.middleware.js';
-import { requireRole } from '../middlewares/rbac.middleware.js';
+import { authenticate } from '../middlewares/auth.js';
+import { requireRole } from '../middlewares/rbac.js';
 import { resolveTenant } from '../middlewares/tenantResolver.js';
 import { validate } from '../middlewares/validate.js';
 import { inviteUserSchema, updateRoleSchema } from '../validators/user.js';

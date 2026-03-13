@@ -1,8 +1,8 @@
-import User from '../models/User.model.js';
-import * as TokenService from './token.service.js';
-import * as EmailService from './email.service.js';
+import User from '../models/user.js';
+import * as TokenService from './token.js';
+import * as EmailService from './email.js';
 import { USER_STATUS, TOKEN_TYPES, ROLE_HIERARCHY } from '../utils/constants.js';
-import { canManageRole } from '../middlewares/rbac.middleware.js';
+import { canManageRole } from '../middlewares/rbac.js';
 
 // US-008 — Invite user
 export const inviteUser = async ({ firstName, lastName, email, role, tenantId, invitedBy }) => {
