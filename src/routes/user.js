@@ -14,20 +14,138 @@ const CAN_MANAGE = [ROLES.SUPER_ADMIN, ROLES.ADMIN];
 
 router.use(resolveTenant, authenticate);
 
-// US-008 — Invite user
+/**
+ * @swagger
+ * tags:
+ *   name: Users
+ *   description: User management & invitations
+ */
+
+/**
+ * @swagger
+ * /api/users:
+ *   get:
+ *     summary: List all users in the organisation (US-018)
+ *     tags: [Users]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200: { description: Users fetched successfully }
+ *       403: { description: Forbidden }
+ */
+router.get('/', requireRole(ROLES.SUPER_ADMIN, ROLES.ADMIN), UserController.listUsers);
+
+/**
+ * @swagger
+ * /api/users/invite:
+ *   post:
+ *     summary: Invite a new team member (US-008)
+ *     tags: [Users]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [firstName, lastName, email, role]
+ *             properties:
+ *               firstName: { type: string, example: Jane }
+ *               lastName:  { type: string, example: Smith }
+ *               email:     { type: string, example: jane@acmecorp.com }
+ *               role:      { type: string, enum: [SUPER_ADMIN, ADMIN, HR_MANAGER, FINANCE_OFFICER, AUDITOR, EMPLOYEE] }
+ *     responses:
+ *       201: { description: Invitation sent }
+ *       409: { description: User already exists }
+ *       403: { description: Cannot assign a role higher than your own }
+ */
 router.post('/invite', requireRole(...CAN_INVITE), validate(inviteUserSchema), UserController.inviteUser);
 
-// US-012 — Resend invite
+/**
+ * @swagger
+ * /api/users/{userId}/resend-invite:
+ *   post:
+ *     summary: Resend an expired invitation (US-012)
+ *     tags: [Users]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: Invitation resent }
+ *       400: { description: User is not in pending status }
+ *       404: { description: User not found }
+ */
 router.post('/:userId/resend-invite', requireRole(...CAN_INVITE), UserController.resendInvite);
 
-// US-018 — List + update roles
-router.get('/', requireRole(ROLES.SUPER_ADMIN, ROLES.ADMIN), UserController.listUsers);
+/**
+ * @swagger
+ * /api/users/{userId}/role:
+ *   patch:
+ *     summary: Update a user's role (US-018)
+ *     tags: [Users]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [role]
+ *             properties:
+ *               role: { type: string, enum: [ADMIN, HR_MANAGER, FINANCE_OFFICER, AUDITOR, EMPLOYEE] }
+ *     responses:
+ *       200: { description: Role updated }
+ *       403: { description: Cannot assign role higher than your own }
+ */
 router.patch('/:userId/role', requireRole(ROLES.SUPER_ADMIN), validate(updateRoleSchema), UserController.updateRole);
 
-// US-019 — Suspend
+/**
+ * @swagger
+ * /api/users/{userId}/suspend:
+ *   patch:
+ *     summary: Suspend a user account (US-019)
+ *     tags: [Users]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: User suspended }
+ *       404: { description: User not found }
+ */
 router.patch('/:userId/suspend', requireRole(...CAN_MANAGE), UserController.suspendUser);
 
-// US-020 — Deactivate
+/**
+ * @swagger
+ * /api/users/{userId}/deactivate:
+ *   patch:
+ *     summary: Deactivate a user account (US-020)
+ *     tags: [Users]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: User deactivated }
+ *       404: { description: User not found }
+ */
 router.patch('/:userId/deactivate', requireRole(...CAN_MANAGE), UserController.deactivateUser);
 
 export default router;
