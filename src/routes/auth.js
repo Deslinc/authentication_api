@@ -31,9 +31,9 @@ const router = Router();
  *             type: object
  *             required: [organisationName, firstName, lastName, email, password, agreeToTerms]
  *             properties:
- *               organisationName: { type: string, example: Gydgen}
+ *               organisationName: { type: string, example: gydgen }
  *               firstName:        { type: string, example: Desmond }
- *               lastName:         { type: string, example: Linc}
+ *               lastName:         { type: string, example: Linc }
  *               email:            { type: string, example: deslinc19@gmail.com }
  *               password:         { type: string, example: Password@1 }
  *               agreeToTerms:     { type: boolean, example: true }
@@ -49,6 +49,12 @@ router.post('/register', validate(registerSchema), AuthController.register);
  *   post:
  *     summary: Log in to the system (US-004)
  *     tags: [Auth]
+ *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
+ *         description: Your organisation ID (from registration response)
  *     requestBody:
  *       required: true
  *       content:
@@ -62,6 +68,7 @@ router.post('/register', validate(registerSchema), AuthController.register);
  *     responses:
  *       200: { description: Login successful }
  *       401: { description: Invalid email or password }
+ *       404: { description: Organisation not found }
  */
 router.post('/login', resolveTenant, authRateLimiter, validate(loginSchema), AuthController.login);
 
@@ -112,6 +119,12 @@ router.post('/logout', AuthController.logout);
  *   post:
  *     summary: Request a password reset link (US-013)
  *     tags: [Auth]
+ *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
+ *         description: Your organisation ID
  *     requestBody:
  *       required: true
  *       content:
@@ -132,6 +145,12 @@ router.post('/forgot-password', resolveTenant, authRateLimiter, validate(forgotP
  *   post:
  *     summary: Reset password using token from email (US-015)
  *     tags: [Auth]
+ *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
+ *         description: Your organisation ID
  *     requestBody:
  *       required: true
  *       content:
@@ -152,8 +171,14 @@ router.post('/reset-password', resolveTenant, validate(resetPasswordSchema), Aut
  * @swagger
  * /api/auth/set-password:
  *   post:
- *     summary: Set password from invitation link and activate account (US-011)
+ *     summary: Activate account from invitation link (US-011)
  *     tags: [Auth]
+ *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
+ *         description: Your organisation ID
  *     requestBody:
  *       required: true
  *       content:
