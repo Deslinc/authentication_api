@@ -29,6 +29,12 @@ router.use(resolveTenant, authenticate);
  *     tags: [Users]
  *     security:
  *       - BearerAuth: []
+ *         TenantHeader: []
+ *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
  *     responses:
  *       200: { description: Users fetched successfully }
  *       403: { description: Forbidden }
@@ -43,6 +49,12 @@ router.get('/', requireRole(ROLES.SUPER_ADMIN, ROLES.ADMIN), UserController.list
  *     tags: [Users]
  *     security:
  *       - BearerAuth: []
+ *         TenantHeader: []
+ *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
  *     requestBody:
  *       required: true
  *       content:
@@ -51,10 +63,10 @@ router.get('/', requireRole(ROLES.SUPER_ADMIN, ROLES.ADMIN), UserController.list
  *             type: object
  *             required: [firstName, lastName, email, role]
  *             properties:
- *               firstName: { type: string, example: Jane }
- *               lastName:  { type: string, example: Smith }
- *               email:     { type: string, example: jane@acmecorp.com }
- *               role:      { type: string, enum: [SUPER_ADMIN, ADMIN, HR_MANAGER, FINANCE_OFFICER, AUDITOR, EMPLOYEE] }
+ *               firstName: { type: string, example: Desmond }
+ *               lastName:  { type: string, example: Linc }
+ *               email:     { type: string, example: deslinc19@gmail.com }
+ *               role:      { type: string, enum: [ADMIN, HR_MANAGER, FINANCE_OFFICER, AUDITOR, EMPLOYEE] }
  *     responses:
  *       201: { description: Invitation sent }
  *       409: { description: User already exists }
@@ -70,14 +82,19 @@ router.post('/invite', requireRole(...CAN_INVITE), validate(inviteUserSchema), U
  *     tags: [Users]
  *     security:
  *       - BearerAuth: []
+ *         TenantHeader: []
  *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
  *       - in: path
  *         name: userId
  *         required: true
  *         schema: { type: string }
  *     responses:
  *       200: { description: Invitation resent }
- *       400: { description: User is not in pending status }
+ *       400: { description: User is not pending }
  *       404: { description: User not found }
  */
 router.post('/:userId/resend-invite', requireRole(...CAN_INVITE), UserController.resendInvite);
@@ -86,11 +103,16 @@ router.post('/:userId/resend-invite', requireRole(...CAN_INVITE), UserController
  * @swagger
  * /api/users/{userId}/role:
  *   patch:
- *     summary: Update a user's role (US-018)
+ *     summary: Update a user role (US-018)
  *     tags: [Users]
  *     security:
  *       - BearerAuth: []
+ *         TenantHeader: []
  *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
  *       - in: path
  *         name: userId
  *         required: true
@@ -118,7 +140,12 @@ router.patch('/:userId/role', requireRole(ROLES.SUPER_ADMIN), validate(updateRol
  *     tags: [Users]
  *     security:
  *       - BearerAuth: []
+ *         TenantHeader: []
  *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
  *       - in: path
  *         name: userId
  *         required: true
@@ -137,7 +164,12 @@ router.patch('/:userId/suspend', requireRole(...CAN_MANAGE), UserController.susp
  *     tags: [Users]
  *     security:
  *       - BearerAuth: []
+ *         TenantHeader: []
  *     parameters:
+ *       - in: header
+ *         name: x-tenant-id
+ *         required: true
+ *         schema: { type: string }
  *       - in: path
  *         name: userId
  *         required: true
